@@ -51,7 +51,7 @@ $('upload').addEventListener('click',async()=>{
   $('token').value='';
   const github=`https://github.com/${owner}/${repo}/blob/${branch}/${encodeURIComponent(filename)}`;
   const raw=`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodeURIComponent(filename)}`;
-  const viewer='https://3dviewer.net/#model='+encodeURIComponent(raw);
+  const viewer='https://3dviewer.net/#model='+raw;
   $('ghfile').href=github;$('viewer').href=viewer;
   $('links').style.display='block';status.className='success';status.textContent='Hochgeladen! Öffne das 3D-Modell über den Link unten.';
  }catch(e){status.className='error';status.textContent='Upload fehlgeschlagen: '+e.message+'\nBitte prüfen: Token gültig, Zugriff auf Nied20Stairs und Contents: Read and write. Wenn „Failed to fetch“ erscheint, öffne diese Seite in Safari über GitHub Pages.';}
