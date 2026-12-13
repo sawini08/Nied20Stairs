@@ -11,7 +11,9 @@ a{color:#0969da}#status{margin-top:16px;white-space:pre-wrap;overflow-wrap:anywh
 <body><main class="app"><h1>3D-Modell → GitHub</h1>
 <p class="sub">Universeller Upload für <a href="https://github.com/sawini08/Nied20Stairs" target="_blank" rel="noopener">sawini08/Nied20Stairs</a>. Die Seite bleibt für jedes Modell gleich.</p>
 <div class="hint" id="model-container"><strong id="file-info">Modell-Link wird gelesen …</strong><div class="sub" id="filesize"></div></div>
-<p class="sub" id="help">Öffne den <strong>modellbezogenen Link</strong> aus ChatGPT. Die GLB steckt im Link, du musst keine Datei auswählen.</p>
+<p class="sub" id="help">Wähle eine beliebige GLB-Datei aus. Alternativ funktionieren weiterhin modellbezogene Links.</p>
+<label for="modelFile">GLB-Modell auswählen</label>
+<input id="modelFile" type="file" accept=".glb,model/gltf-binary">
 <label for="token">GitHub-Token (nur beim Hochladen erforderlich)</label>
 <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
 <button id="upload" type="button" disabled>Modell auf GitHub hochladen</button>
@@ -48,7 +50,7 @@ async function loadFromLink(){
  const raw=location.hash.startsWith('#')?location.hash.slice(1):'';
  const params=new URLSearchParams(raw);
  const name=params.get('name'),z=params.get('z');
- if(!name||!z){$('file-info').textContent='Noch kein Modell ausgewählt';$('filesize').textContent='Bitte einen Modell-Link aus ChatGPT öffnen.';return;}
+ if(!name||!z){$('file-info').textContent='Noch kein Modell ausgewählt';$('filesize').textContent='Bitte eine GLB-Datei auswählen.';return;}
  if(!validFileName(name))throw Error('Ungültiger Modell-Dateiname.');
  if(z.length>16e6)throw Error('Link ist zu groß.');
  report('Modell wird vorbereitet …');
@@ -76,6 +78,17 @@ $('upload').addEventListener('click',async()=>{
  await request(api,token,'PUT',payload);$('token').value='';links();status.className='success';status.textContent='Upload erfolgreich. Jetzt „3D-Modell ansehen“ öffnen.';
  }catch(e){report('Upload fehlgeschlagen: '+e.message,true);}
  finally{btn.disabled=false;}
+});
+$('modelFile').addEventListener('change',async()=>{ 
+ const btn=$('upload');btn.disabled=true;filename=null;glb=null;contentB64=null;$('links').hidden=true;
+ try{const file=$('modelFile').files[0];if(!file)return;
+ if(!validFileName(file.name))throw Error('Bitte einen GLB-Dateinamen mit Buchstaben, Zahlen, Punkten, Bindestrichen oder Unterstrichen verwenden.');
+ if(file.size>25*1024*1024)throw Error('Modell überschreitet 25 MB.');
+ const data=new Uint8Array(await file.arrayBuffer());validateGlb(data);
+ filename=file.name;glb=data;contentB64=toBase64(data);
+ $('file-info').textContent=filename;$('filesize').textContent=(data.length/1024).toFixed(1)+' KB · GLB bereit';
+ report('Modell bereit. Token eingeben und hochladen.');btn.disabled=false;
+ }catch(e){report(e.message,true);$('file-info').textContent='Ungültige Datei';}
 });
 loadFromLink();
 </script></body></html>
