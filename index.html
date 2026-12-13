@@ -18,7 +18,7 @@ a{color:#0969da}#status{margin-top:16px;white-space:pre-wrap;overflow-wrap:anywh
 <div id="notice">JavaScript ist hier nicht aktiv. Öffne diese Seite in Safari über GitHub Pages.</div>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="links" hidden><a id="viewer" target="_blank" rel="noopener noreferrer">3D-Modell ansehen</a><a id="ghfile" target="_blank" rel="noopener noreferrer">Datei auf GitHub anzeigen</a></div>
-<div id="return-actions" hidden><button id="copy" type="button">Rückmeldung für ChatGPT kopieren</button><button id="close" type="button">Upload-Dialog schließen</button><p class="sub">Falls der Browser das Schließen verhindert: zurück zu ChatGPT wechseln und die kopierte Rückmeldung einfügen.</p></div>
+
 <p class="sub" style="margin-top:24px">Der Token wird weder gespeichert noch in einen Link geschrieben. Er wird nur an <code>api.github.com</code> übertragen. GitHub-Recht: <strong>Contents → Read and write</strong> ausschließlich für Nied20Stairs. Vorhandene Modelle werden nicht überschrieben.</p>
 </main><script>
 'use strict';
@@ -26,7 +26,7 @@ const owner='sawini08',repo='Nied20Stairs',branch='main';
 const $=id=>document.getElementById(id);
 $('notice').hidden=true;
 const status=$('status');
-let filename=null,glb=null,contentB64=null,verified=false,returnMessage='';
+let filename=null,glb=null,contentB64=null,verified=false;
 function report(message,error=false){status.className=error?'error':'';status.textContent=message;}
 function validFileName(name){return /^[A-Za-z0-9][A-Za-z0-9_.\-]*\.glb$/i.test(name) && name.length<=150;}
 function toBase64(bytes){let s='';const step=0x8000;for(let i=0;i<bytes.length;i+=step){s+=String.fromCharCode(...bytes.subarray(i,i+step));}return btoa(s);}
@@ -44,13 +44,6 @@ function links(ref=branch){const escaped=encodeURIComponent(filename);const raw=
  $('ghfile').href=`https://github.com/${owner}/${repo}/blob/${ref}/${escaped}`;
  $('links').hidden=false;
 }
-async function copyReturn(){
- if(!verified)return false;
- try{await navigator.clipboard.writeText(returnMessage);return true;}catch(e){return false;}
-}
-function closeDialog(){if(!verified)return;window.close();}
-$('copy').addEventListener('click',async()=>{if(await copyReturn()){status.textContent='Rückmeldung kopiert. In ChatGPT einfügen.';}else{status.textContent=returnMessage+'\nBitte Text manuell kopieren.';}});
-$('close').addEventListener('click',closeDialog);
 async function loadFromLink(){
  try{
  const raw=location.hash.startsWith('#')?location.hash.slice(1):'';
@@ -88,11 +81,7 @@ $('upload').addEventListener('click',async()=>{
  const check=await request(api+'?ref='+encodeURIComponent(commit),token);
  if(check.encoding!=='base64'||typeof check.content!=='string'||check.content.replace(/\s/g,'')!==contentB64||check.size!==glb.length)throw Error('Upload erfolgt, Byteprüfung nicht bestätigt. Datei nicht erneut hochladen.');
  verified=true;links(commit);
- returnMessage='Upload erfolgreich und bytegenau geprüft: '+filename+'\nGitHub: '+$('ghfile').href+'\n3D-Viewer: '+$('viewer').href;
- $('return-actions').hidden=false;status.className='success';
- const copied=await copyReturn();
- status.textContent=copied?'Upload bytegenau geprüft. Rückmeldung kopiert. Zurück zu ChatGPT.':'Upload bytegenau geprüft. Bitte Rückmeldung über die Schaltfläche kopieren.';
- if(copied)closeDialog();
+ status.className='success';status.textContent='Upload erfolgreich und bytegenau geprüft. Bitte diesen Dialog manuell verlassen und in ChatGPT mit Ja bestätigen.';
  }catch(e){report('Upload fehlgeschlagen: '+e.message,true);}
  finally{$('token').value='';btn.disabled=verified;}
 });
